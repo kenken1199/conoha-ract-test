@@ -6,7 +6,9 @@ import "./index.css";
 
 createRoot(document.getElementById("root")).render(
   <StrictMode>
-    <BrowserRouter basename="/react-lab">
+    {/* change basename to "/" for raspi deployment */}
+    {/* <BrowserRouter basename="/react-lab"> */}
+    <BrowserRouter>
       <App />
     </BrowserRouter>
   </StrictMode>,
