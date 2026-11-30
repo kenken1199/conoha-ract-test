@@ -2,11 +2,21 @@ import react from "@vitejs/plugin-react";
 import { defineConfig } from "vite";
 import tailwindcss from "@tailwindcss/vite";
 
+
+// // https://vite.dev/config/
+// export default defineConfig({
+//   plugins: [react(), tailwindcss()],
+//   base: "/react-lab/",
+//   build: {
+//     outDir: "react-lab",
+//   },
+// });
+
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [react(), tailwindcss()],
-  base: "/react-lab/",
+  base: "/",
   build: {
-    outDir: "react-lab",
+    outDir: "raspi",
   },
 });

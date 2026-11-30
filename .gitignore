@@ -12,6 +12,7 @@ dist
 react-lab
 dist-ssr
 *.local
+raspi
 
 # Editor directories and files
 .vscode/*
