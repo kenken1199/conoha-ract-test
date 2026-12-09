@@ -2,6 +2,7 @@ import { Routes, Route } from "react-router";
 import Home from "./pages/Home";
 import Counter from "./pages/Counter";
 import Todo from "./pages/Todo";
+import Temperature from "./pages/Temperature";
 
 function App() {
   return (
@@ -14,7 +15,7 @@ function App() {
 
       <Route path="/weather" element={<h1>Weather</h1>} />
 
-      <Route path="/chart" element={<h1>Chart</h1>} />
+      <Route path="/chart" element={<Temperature />} />
 
       <Route path="/api" element={<h1>API</h1>} />
 
