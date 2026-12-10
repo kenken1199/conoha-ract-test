@@ -24,7 +24,7 @@ ChartJS.register(
 
 // APIの接続先
 const API_BASE =
-  window.location.hostname === "192.168.11.6"
+  window.location.hostname === "192.168.11.6" || window.location.hostname === "localhost"
     ? "http://192.168.11.6:8000"
     : "http://100.95.113.25:8000";
 
