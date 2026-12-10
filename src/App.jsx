@@ -3,6 +3,7 @@ import Home from "./pages/Home";
 import Counter from "./pages/Counter";
 import Todo from "./pages/Todo";
 import Temperature from "./pages/Temperature";
+import Weather from "./pages/Weather";
 
 function App() {
   return (
@@ -13,7 +14,7 @@ function App() {
 
       <Route path="/todo" element={<Todo />} />
 
-      <Route path="/weather" element={<h1>Weather</h1>} />
+      <Route path="/weather" element={<Weather />} />
 
       <Route path="/chart" element={<Temperature />} />
 
