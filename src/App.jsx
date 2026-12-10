@@ -4,6 +4,7 @@ import Counter from "./pages/Counter";
 import Todo from "./pages/Todo";
 import Temperature from "./pages/Temperature";
 import Weather from "./pages/Weather";
+import DataAnalysis from "./pages/DataAnalysis";
 
 function App() {
   return (
@@ -18,7 +19,7 @@ function App() {
 
       <Route path="/chart" element={<Temperature />} />
 
-      <Route path="/api" element={<h1>API</h1>} />
+      <Route path="/data" element={<DataAnalysis />} />
 
       <Route path="/test" element={<h1>Test</h1>} />
 

@@ -22,9 +22,9 @@ const experiments = [
     description: "データをグラフで表示する",
   },
   {
-    path: "/api",
-    title: "API",
-    description: "API通信を実験する",
+    path: "/data",
+    title: "Data",
+    description: "データを分析する",
   },
   {
     path: "/test",
