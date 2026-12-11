@@ -23,9 +23,32 @@ ChartJS.register(
 
 function DataAnalysis() {
   const [studyHours, setStudyHours] = useState(1);
+  const [newName, setNewName] = useState("");
+  const [newStudyTime, setNewStudyTime] = useState("");
+  const [newScore, setNewScore] = useState("");
+
+  const addData = () => {
+    if (newName === "" || newStudyTime === "" || newScore === "") {
+      alert("すべての項目を入力してください");
+      return;
+    }
+
+    const newData = {
+      id: Date.now(),
+      name: newName,
+      studyTime: Number(newStudyTime),
+      score: Number(newScore),
+    };
+
+    setSampleData([...sampleData, newData]);
+
+    setNewName("");
+    setNewStudyTime("");
+    setNewScore("");
+  };
 
   // サンプルデータ
-  const sampleData = [
+  const [sampleData, setSampleData] = useState([
     { id: 1, name: "Aさん", studyTime: 1, score: 52 },
     { id: 2, name: "Bさん", studyTime: 2, score: 65 },
     { id: 3, name: "Cさん", studyTime: 3, score: 70 },
@@ -36,7 +59,7 @@ function DataAnalysis() {
     { id: 8, name: "Hさん", studyTime: 6, score: 95 },
     { id: 9, name: "Iさん", studyTime: 4, score: 82 },
     { id: 10, name: "Jさん", studyTime: 2, score: 72 },
-  ];
+  ]);
 
   // テスト点数だけを取り出す
   const scores = sampleData.map((item) => item.score);
@@ -188,6 +211,33 @@ function DataAnalysis() {
   return (
     <div style={{ padding: "24px" }}>
       <h1>Data Analysis</h1>
+
+      <h2>データを追加</h2>
+
+      <div>
+        <input
+          type="text"
+          placeholder="名前"
+          value={newName}
+          onChange={(e) => setNewName(e.target.value)}
+        />
+
+        <input
+          type="number"
+          placeholder="勉強時間"
+          value={newStudyTime}
+          onChange={(e) => setNewStudyTime(e.target.value)}
+        />
+
+        <input
+          type="number"
+          placeholder="テスト点数"
+          value={newScore}
+          onChange={(e) => setNewScore(e.target.value)}
+        />
+
+        <button onClick={addData}>データを追加</button>
+      </div>
 
       <p>サンプルデータ：勉強時間とテスト点数</p>
 
