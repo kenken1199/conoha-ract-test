@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Bar, Scatter } from "react-chartjs-2";
 import {
   Chart as ChartJS,
@@ -9,6 +9,8 @@ import {
   Tooltip,
   Legend,
   PointElement,
+  LineElement,
+  LineController,
 } from "chart.js";
 
 ChartJS.register(
@@ -19,16 +21,55 @@ ChartJS.register(
   Tooltip,
   Legend,
   PointElement,
+  LineElement,
+  LineController,
 );
 
 function DataAnalysis() {
+  // サンプルデータ
+  const [sampleData, setSampleData] = useState(() => {
+    const savedData = localStorage.getItem("analysisData");
+
+    if (savedData !== null) {
+      try {
+        const parsedData = JSON.parse(savedData);
+
+        if (Array.isArray(parsedData)) {
+          return parsedData;
+        }
+      } catch (error) {
+        console.error("保存データの読み込みに失敗しました", error);
+      }
+    }
+
+    return [
+      { id: 1, name: "Aさん", studyTime: 1, score: 52 },
+      { id: 2, name: "Bさん", studyTime: 2, score: 65 },
+      { id: 3, name: "Cさん", studyTime: 3, score: 70 },
+      { id: 4, name: "Dさん", studyTime: 2, score: 68 },
+      { id: 5, name: "Eさん", studyTime: 4, score: 80 },
+      { id: 6, name: "Fさん", studyTime: 5, score: 85 },
+      { id: 7, name: "Gさん", studyTime: 3, score: 75 },
+      { id: 8, name: "Hさん", studyTime: 6, score: 95 },
+      { id: 9, name: "Iさん", studyTime: 4, score: 82 },
+      { id: 10, name: "Jさん", studyTime: 2, score: 72 },
+    ];
+  });
+
+  // その他の状態管理
   const [studyHours, setStudyHours] = useState(1);
   const [newName, setNewName] = useState("");
   const [newStudyTime, setNewStudyTime] = useState("");
   const [newScore, setNewScore] = useState("");
 
+  // データが変更されたら自動保存
+  useEffect(() => {
+    localStorage.setItem("analysisData", JSON.stringify(sampleData));
+  }, [sampleData]);
+
+  // データ追加
   const addData = () => {
-    if (newName === "" || newStudyTime === "" || newScore === "") {
+    if (newName.trim() === "" || newStudyTime === "" || newScore === "") {
       alert("すべての項目を入力してください");
       return;
     }
@@ -40,52 +81,46 @@ function DataAnalysis() {
       score: Number(newScore),
     };
 
-    setSampleData([...sampleData, newData]);
+    setSampleData((prevData) => [...prevData, newData]);
 
     setNewName("");
     setNewStudyTime("");
     setNewScore("");
   };
 
-  // サンプルデータ
-  const [sampleData, setSampleData] = useState([
-    { id: 1, name: "Aさん", studyTime: 1, score: 52 },
-    { id: 2, name: "Bさん", studyTime: 2, score: 65 },
-    { id: 3, name: "Cさん", studyTime: 3, score: 70 },
-    { id: 4, name: "Dさん", studyTime: 2, score: 68 },
-    { id: 5, name: "Eさん", studyTime: 4, score: 80 },
-    { id: 6, name: "Fさん", studyTime: 5, score: 85 },
-    { id: 7, name: "Gさん", studyTime: 3, score: 75 },
-    { id: 8, name: "Hさん", studyTime: 6, score: 95 },
-    { id: 9, name: "Iさん", studyTime: 4, score: 82 },
-    { id: 10, name: "Jさん", studyTime: 2, score: 72 },
-  ]);
-
   // テスト点数だけを取り出す
   const scores = sampleData.map((item) => item.score);
 
   // 平均値
-  const average = scores.reduce((sum, score) => sum + score, 0) / scores.length;
+  const average =
+    scores.length > 0
+      ? scores.reduce((sum, score) => sum + score, 0) / scores.length
+      : 0;
 
   // 小さい順に並べる
   const sortedScores = [...scores].sort((a, b) => a - b);
 
   // 中央値
   const middle = Math.floor(sortedScores.length / 2);
+
   const median =
-    sortedScores.length % 2 === 0
-      ? (sortedScores[middle - 1] + sortedScores[middle]) / 2
-      : sortedScores[middle];
+    sortedScores.length === 0
+      ? 0
+      : sortedScores.length % 2 === 0
+        ? (sortedScores[middle - 1] + sortedScores[middle]) / 2
+        : sortedScores[middle];
 
   // 最大値・最小値
-  const max = Math.max(...scores);
-  const min = Math.min(...scores);
+  const max = scores.length > 0 ? Math.max(...scores) : 0;
+  const min = scores.length > 0 ? Math.min(...scores) : 0;
 
   // 分散
   const variance =
-    scores.reduce((sum, score) => {
-      return sum + Math.pow(score - average, 2);
-    }, 0) / scores.length;
+    scores.length > 0
+      ? scores.reduce((sum, score) => {
+          return sum + Math.pow(score - average, 2);
+        }, 0) / scores.length
+      : 0;
 
   // 標準偏差
   const standardDeviation = Math.sqrt(variance);
@@ -99,7 +134,6 @@ function DataAnalysis() {
     { range: "90〜99", count: 0 },
   ];
 
-  // 各点数がどの階級に入るか調べる
   scores.forEach((score) => {
     const index = Math.floor(score / 10) - 5;
 
@@ -119,51 +153,50 @@ function DataAnalysis() {
     ],
   };
 
-  // 散布図用データ
-  // const scatterData = {
-  //   datasets: [
-  //     {
-  //       label: "勉強時間とテスト点数",
-  //       data: sampleData.map((item) => ({
-  //         x: item.studyTime,
-  //         y: item.score,
-  //       })),
-  //       backgroundColor: "rgba(255, 99, 132, 0.8)",
-  //       pointRadius: 6,
-  //     },
-  //   ],
-  // };
-
   // 勉強時間の平均
   const averageStudyTime =
-    sampleData.reduce((sum, item) => sum + item.studyTime, 0) /
-    sampleData.length;
+    sampleData.length > 0
+      ? sampleData.reduce((sum, item) => sum + item.studyTime, 0) /
+        sampleData.length
+      : 0;
 
   // 共分散
   const covariance =
-    sampleData.reduce((sum, item) => {
-      return sum + (item.studyTime - averageStudyTime) * (item.score - average);
-    }, 0) / sampleData.length;
+    sampleData.length > 0
+      ? sampleData.reduce((sum, item) => {
+          return (
+            sum + (item.studyTime - averageStudyTime) * (item.score - average)
+          );
+        }, 0) / sampleData.length
+      : 0;
+
+  // 勉強時間の分散
+  const studyVariance =
+    sampleData.length > 0
+      ? sampleData.reduce((sum, item) => {
+          return sum + Math.pow(item.studyTime - averageStudyTime, 2);
+        }, 0) / sampleData.length
+      : 0;
 
   // 勉強時間の標準偏差
-  const studyVariance =
-    sampleData.reduce((sum, item) => {
-      return sum + Math.pow(item.studyTime - averageStudyTime, 2);
-    }, 0) / sampleData.length;
-
   const studyStandardDeviation = Math.sqrt(studyVariance);
 
   // 相関係数
-  const correlation = covariance / (studyStandardDeviation * standardDeviation);
+  const correlation =
+    studyStandardDeviation === 0 || standardDeviation === 0
+      ? 0
+      : covariance / (studyStandardDeviation * standardDeviation);
 
   // 回帰直線の傾き
-  const slope = covariance / studyVariance;
+  const slope = studyVariance === 0 ? 0 : covariance / studyVariance;
 
   // 回帰直線の切片
   const intercept = average - slope * averageStudyTime;
+
   // 予測点数
   const predictedScore = slope * studyHours + intercept;
 
+  // 散布図データ
   const scatterData = {
     datasets: [
       {
@@ -175,7 +208,6 @@ function DataAnalysis() {
         backgroundColor: "rgba(255, 99, 132, 0.8)",
         pointRadius: 6,
       },
-
       {
         label: "予測結果",
         data: [
@@ -240,6 +272,7 @@ function DataAnalysis() {
       </div>
 
       <p>サンプルデータ：勉強時間とテスト点数</p>
+      <p>登録人数：{sampleData.length}人</p>
 
       <h2>基本統計量</h2>
 
@@ -326,7 +359,7 @@ function DataAnalysis() {
             responsive: true,
             plugins: {
               legend: {
-                display: false,
+                display: true,
               },
             },
             scales: {
@@ -372,6 +405,7 @@ function DataAnalysis() {
         予測点数：
         <strong>{predictedScore.toFixed(1)}点</strong>
       </p>
+
       <p>
         {predictedScore >= 100
           ? "予測点数が100点を超えています。予測値として参考程度に見てください。"
@@ -405,12 +439,15 @@ function DataAnalysis() {
         </p>
       </div>
 
+      <h2>データ一覧</h2>
+
       <table border="1" cellPadding="10">
         <thead>
           <tr>
             <th>名前</th>
             <th>勉強時間（時間）</th>
             <th>テスト点数</th>
+            <th>操作</th>
           </tr>
         </thead>
 
@@ -420,6 +457,17 @@ function DataAnalysis() {
               <td>{item.name}</td>
               <td>{item.studyTime}</td>
               <td>{item.score}</td>
+              <td>
+                <button
+                  onClick={() =>
+                    setSampleData((prevData) =>
+                      prevData.filter((data) => data.id !== item.id),
+                    )
+                  }
+                >
+                  削除
+                </button>
+              </td>
             </tr>
           ))}
         </tbody>
